@@ -6,6 +6,7 @@ export interface IUsuario {
     email: string;
     senha: string;
     status: 'ativo' | 'inativo';
+    role?: 'ADMIN' | 'USER';
 }
 
 export const usuarioSchema = z.object({
@@ -19,5 +20,6 @@ export const usuarioSchema = z.object({
     senha: z.string()
         .min(1, 'A senha é obrigatória')
         .min(6, 'A senha deve ter no mínimo 6 caracteres'),
-    status: z.enum(['ativo', 'inativo'])
+    status: z.enum(['ativo', 'inativo']),
+    role: z.enum(['ADMIN', 'USER']).optional()
 });

@@ -1,86 +1,44 @@
 {
   "filmes": [
     {
-      "titulo": "Um Truque de Mestre 3",
-      "genero": "Comédia",
-      "descricao": "Os Quatro Cavaleiros e uma nova geração de ilusionistas tentam derrubar uma rede criminosa...",
-      "classificacao": "12 Anos",
-      "duracao": 120,
-      "estreia": "2025-11-13",
-      "id": "7edf"
-    },
-    {
-      "id": "124f",
-      "titulo": "Avatar 3",
+      "titulo": "avatar 3 aaaa",
       "genero": "Fantasia",
-      "descricao": "O conflito em Pandora aumenta quando Jake e Neytiri encontram uma nova e agressiva tribo Na'vi.",
-      "classificacao": "Livre",
-      "duracao": 120,
-      "estreia": "2025-12-19"
+      "descricao": "aaaaaa",
+      "classificacao": "14 Anos",
+      "duracao": 180,
+      "estreia": "2025-12-12",
+      "id": "3bd8"
     }
   ],
   "salas": [
     {
-      "id": "96b2",
-      "nome": "Sala 1",
-      "capacidade": 100,
-      "tipo": "3D"
-    },
-    {
-      "id": "b611",
-      "nome": "2",
-      "capacidade": 100,
-      "tipo": "2D"
-    },
-    {
-      "id": "2521",
-      "nome": "Dunas 1",
-      "capacidade": 90,
-      "tipo": "2D"
-    },
-    {
-      "id": "b78c",
-      "nome": "03",
-      "capacidade": 60,
-      "tipo": "IMAX"
-    },
-    {
-      "id": "d675",
-      "nome": "VIP",
-      "capacidade": 55,
-      "tipo": "IMAX"
+      "nome": "VIP 01",
+      "capacidade": 99,
+      "tipo": "IMAX",
+      "id": "3685"
     }
   ],
   "sessoes": [
     {
-      "filmeId": "7edf",
-      "salaId": "2521",
-      "dataHora": "2026-01-01T14:00",
-      "preco": 19,
+      "filmeId": "3bd8",
+      "salaId": "3685",
+      "dataHora": "2025-12-13T18:30",
+      "preco": 26,
       "idioma": "Dublado",
       "formato": "2D",
-      "id": "9fe8"
-    },
-    {
-      "id": "963a",
-      "filmeId": "124f",
-      "salaId": "d675",
-      "dataHora": "2025-12-12T18:00",
-      "preco": 35,
-      "idioma": "Dublado",
-      "formato": "3D"
+      "id": "b09b"
     }
   ],
   "ingressos": [
     {
-      "id": "06df",
-      "sessaoId": "9fe8",
-      "cliente": "Ana Maria",
-      "cpf": "825.659.458.60",
+      "id": "d976",
+      "sessaoId": "b09b",
+      "cliente": "Maria",
+      "cpf": "99999999960",
       "assento": "K15",
       "pagamento": "Dinheiro",
       "combo": "Combo Premium (Pipoca + 2 Refri + Chocolate)",
-      "valorFinal": 58
+      "valorFinal": 65
     }
   ]
 }

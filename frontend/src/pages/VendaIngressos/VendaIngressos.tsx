@@ -3,21 +3,26 @@ import { listSessoes } from "../../services/SessoesService";
 import { listFilmes } from "../../services/FilmesService";
 import { listSalas } from "../../services/SalasService";
 import { createIngresso } from "../../services/IngressosService";
+import { useAuth } from "../../contexts/AuthContext";
 
 import type { Sessao } from "../../models/Sessao";
 import type { Filme } from "../../models/Filme";
 import type { Sala } from "../../models/Sala";
 
 export default function VendaIngressos() {
+  const { user } = useAuth();
+  
   const [sessoes, setSessoes] = useState<Sessao[]>([]);
   const [filmes, setFilmes] = useState<Filme[]>([]);
   const [salas, setSalas] = useState<Sala[]>([]);
 
   const [sessaoId, setSessaoId] = useState("");
-  const [cliente, setCliente] = useState("");
+  const [cliente, setCliente] = useState(user?.name || user?.nome || "");
   const [cpf, setCpf] = useState("");
   const [assento, setAssento] = useState("");
-  const [pagamento, setPagamento] = useState("Cartão");
+  const [pagamento, setPagamento] = useState("Cartão de Crédito");
+
+  const [feedback, setFeedback] = useState<{ type: "success" | "error"; msg: string } | null>(null);
 
   // Combos
   const combos = [
@@ -33,35 +38,38 @@ export default function VendaIngressos() {
 
   const [precoSessao, setPrecoSessao] = useState(0);
 
-  // Carregar sessões + filmes + salas
   useEffect(() => {
     async function carregar() {
-      const [sessoesRes, filmesRes, salasRes] = await Promise.all([
-        listSessoes(),
-        listFilmes(),
-        listSalas(),
-      ]);
-
-      setSessoes(sessoesRes.data);
-      setFilmes(filmesRes.data);
-      setSalas(salasRes.data);
+      try {
+        const [sessoesRes, filmesRes, salasRes] = await Promise.all([
+          listSessoes(),
+          listFilmes(),
+          listSalas(),
+        ]);
+        setSessoes(sessoesRes.data);
+        setFilmes(filmesRes.data);
+        setSalas(salasRes.data);
+      } catch (err) {
+        showFeedback("Erro ao carregar dados.", "error");
+      }
     }
     carregar();
   }, []);
 
-  function getFilmeNome(id: string) {
+  function getFilmeNome(id: string | number) {
     return filmes.find((f) => String(f.id) === String(id))?.titulo ?? "—";
   }
 
-  function getSalaNome(id: string) {
+  function getSalaNome(id: string | number) {
     return salas.find((s) => String(s.id) === String(id))?.nome ?? "—";
   }
 
-  // Atualiza preço
   useEffect(() => {
     const sessao = sessoes.find((s) => String(s.id) === String(sessaoId));
     if (sessao) {
       setPrecoSessao(Number(sessao.preco));
+    } else {
+      setPrecoSessao(0);
     }
   }, [sessaoId, sessoes]);
 
@@ -71,37 +79,55 @@ export default function VendaIngressos() {
     setValorCombo(c?.preco ?? 0);
   }
 
+  function showFeedback(msg: string, type: "success" | "error") {
+    setFeedback({ msg, type });
+    setTimeout(() => setFeedback(null), 5000);
+  }
+
   async function salvarIngresso() {
     if (!sessaoId || !cliente || !cpf || !assento) {
-      alert("Preencha todos os campos!");
+      showFeedback("Preencha todos os campos obrigatórios!", "error");
       return;
     }
 
     const valorFinal = precoSessao + valorCombo;
 
-    await createIngresso({
-      sessaoId,
-      cliente,
-      cpf,
+    const payload = {
+      nomeCliente: cliente,
+      cpfCliente: cpf,
       assento,
-      pagamento,
-      combo: comboSelecionado,
-      valorFinal,
-    });
+      tipoPagamento: pagamento,
+      sessaoId: Number(sessaoId),
+      userId: Number(user?.id)
+    };
 
-    alert("Venda registrada com sucesso!");
-    setSessaoId("");
-    setCliente("");
-    setCpf("");
-    setAssento("");
-    setPagamento("Cartão");
-    atualizarCombo("Sem combo");
+    try {
+      await createIngresso(payload as any);
+      
+      const confirmMsg = `Venda confirmada!\nResumo do ingresso:\nCliente: ${cliente}\nSessão ID: ${sessaoId}\nAssento: ${assento}\nValor: R$ ${valorFinal}`;
+      showFeedback(confirmMsg, "success");
+      
+      setSessaoId("");
+      setCliente(user?.name || user?.nome || "");
+      setCpf("");
+      setAssento("");
+      setPagamento("Cartão de Crédito");
+      atualizarCombo("Sem combo");
+    } catch (err) {
+      showFeedback("Erro ao processar a venda do ingresso.", "error");
+    }
   }
 
   return (
     <div className="container mt-5 pt-5 text-white">
 
       <h2 className="mb-4">Venda de Ingressos</h2>
+
+      {feedback && (
+        <div className={`alert alert-${feedback.type === "success" ? "success" : "danger"}`} style={{ whiteSpace: "pre-wrap" }}>
+          {feedback.msg}
+        </div>
+      )}
 
       <div className="card bg-dark p-4">
 
@@ -117,10 +143,10 @@ export default function VendaIngressos() {
             >
               <option value="">Selecione...</option>
 
-              {sessoes.map((s) => (
+              {sessoes.map((s: any) => (
                 <option key={s.id} value={String(s.id)}>
                   🎬 {getFilmeNome(s.filmeId)} | Sala: {getSalaNome(s.salaId)} |{" "}
-                  {s.dataHora} — R$ {s.preco}
+                  {new Date(s.dataHora).toLocaleString('pt-BR')} — R$ {s.preco}
                 </option>
               ))}
 
@@ -170,9 +196,9 @@ export default function VendaIngressos() {
               value={pagamento}
               onChange={(e) => setPagamento(e.target.value)}
             >
-              <option>Cartão</option>
-              <option>Pix</option>
-              <option>Dinheiro</option>
+              <option value="Cartão de Crédito">Cartão de Crédito</option>
+              <option value="PIX">PIX</option>
+              <option value="Dinheiro">Dinheiro</option>
             </select>
           </div>
 

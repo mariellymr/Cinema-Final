@@ -10,29 +10,36 @@ import type { Sala } from "../../models/Sala";
 export default function CadastroSalas() {
   const [nome, setNome] = useState("");
   const [capacidade, setCapacidade] = useState<number | "">("");
-  const [tipo, setTipo] = useState("2D");
+  const [tipo, setTipo] = useState("Padrão");
 
   const [salas, setSalas] = useState<Sala[]>([]);
-  const [editId, setEditId] = useState<number | null>(null);
+  const [editId, setEditId] = useState<string | null>(null);
+
+  const [feedback, setFeedback] = useState<{ type: "success" | "error"; msg: string } | null>(null);
 
   useEffect(() => {
     carregarSalas();
   }, []);
 
   function carregarSalas() {
-    listSalas().then((res) => setSalas(res.data));
+    listSalas().then((res) => setSalas(res.data)).catch(() => showFeedback("Erro ao carregar salas.", "error"));
   }
 
   function limparFormulario() {
     setNome("");
     setCapacidade("");
-    setTipo("2D");
+    setTipo("Padrão");
     setEditId(null);
+  }
+
+  function showFeedback(msg: string, type: "success" | "error") {
+    setFeedback({ msg, type });
+    setTimeout(() => setFeedback(null), 3000);
   }
 
   async function salvarSala() {
     if (!nome || !capacidade || !tipo) {
-      alert("Preencha todos os campos!");
+      showFeedback("Preencha todos os campos!", "error");
       return;
     }
 
@@ -42,27 +49,37 @@ export default function CadastroSalas() {
       tipo,
     };
 
-    if (editId === null) {
-      await createSala(novaSala);
-    } else {
-      await updateSala(editId, novaSala);
+    try {
+      if (editId === null) {
+        await createSala(novaSala);
+        showFeedback("Sala cadastrada com sucesso!", "success");
+      } else {
+        await updateSala(editId, novaSala);
+        showFeedback("Sala atualizada com sucesso!", "success");
+      }
+      carregarSalas();
+      limparFormulario();
+    } catch (err) {
+      showFeedback("Erro ao salvar sala.", "error");
     }
-
-    carregarSalas();
-    limparFormulario();
   }
 
   function editarSala(sala: Sala) {
     setNome(sala.nome);
     setCapacidade(sala.capacidade);
     setTipo(sala.tipo);
-    setEditId(Number(sala.id));
+    setEditId(String(sala.id));
   }
 
-  async function excluirSala(id: number) {
+  async function excluirSala(id: string) {
     if (confirm("Deseja realmente excluir esta sala?")) {
-      await deleteSala(id);
-      carregarSalas();
+      try {
+        await deleteSala(id);
+        showFeedback("Sala excluída com sucesso!", "success");
+        carregarSalas();
+      } catch (err) {
+        showFeedback("Erro ao excluir sala.", "error");
+      }
     }
   }
 
@@ -70,10 +87,15 @@ export default function CadastroSalas() {
     <div className="container mt-5 pt-5 text-white">
       <h2 className="mb-4">Cadastro de Salas</h2>
 
+      {feedback && (
+        <div className={`alert alert-${feedback.type === "success" ? "success" : "danger"}`}>
+          {feedback.msg}
+        </div>
+      )}
+
       {/* FORMULÁRIO */}
       <div className="card bg-dark p-4 mb-4">
         <div className="row g-3">
-
           <div className="col-md-6">
             <label className="form-label">Nome da Sala</label>
             <input
@@ -101,9 +123,10 @@ export default function CadastroSalas() {
               value={tipo}
               onChange={(e) => setTipo(e.target.value)}
             >
-              <option>2D</option>
-              <option>3D</option>
-              <option>IMAX</option>
+              <option value="Padrão">Padrão</option>
+              <option value="3D">3D</option>
+              <option value="VIP">VIP</option>
+              <option value="IMAX">IMAX</option>
             </select>
           </div>
 
@@ -118,7 +141,6 @@ export default function CadastroSalas() {
       {/* LISTA DE SALAS */}
       <h3 className="mt-4">Salas Cadastradas</h3>
       <div className="row gy-3 mt-1">
-
         {salas.length === 0 && (
           <p className="text-center">Nenhuma sala cadastrada.</p>
         )}
@@ -134,15 +156,13 @@ export default function CadastroSalas() {
                 <button className="btn btn-warning w-50" onClick={() => editarSala(s)}>
                   Editar
                 </button>
-                <button className="btn btn-danger w-50" onClick={() => excluirSala(Number(s.id))}>
+                <button className="btn btn-danger w-50" onClick={() => excluirSala(String(s.id))}>
                   Excluir
                 </button>
               </div>
-
             </div>
           </div>
         ))}
-
       </div>
     </div>
   );

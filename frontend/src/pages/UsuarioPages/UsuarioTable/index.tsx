@@ -14,7 +14,7 @@ export const UsuarioTable = (
 
     return (
         <>
-            <table className="table table-striped">
+            <table className="table table-dark table-striped">
                 <thead>
                     <tr>
                         <th>ID</th>

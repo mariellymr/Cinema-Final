@@ -9,10 +9,11 @@ export function createSala(sala: Partial<Sala>) {
   return api.post("/salas", sala);
 }
 
-export function updateSala(id: number, sala: Partial<Sala>) {
+export function updateSala(id: string, sala: Partial<Sala>) {
   return api.put(`/salas/${id}`, sala);
 }
 
-export function deleteSala(id: number) {
+export function deleteSala(id: string) {
   return api.delete(`/salas/${id}`);
 }
+

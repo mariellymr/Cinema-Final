@@ -60,20 +60,26 @@ body {
 
 /* Título */
 .sobre-titulo {
-  color: #ffffff; /* cor do título */
+    color: #ffffff;
+    /* cor do título */
 }
 
 /* Caixa de texto */
 .sobre-box {
-  background-color: #ca000039; /* cor de fundo da caixa */
-  color: #f0f0f0;           /* cor padrão do texto dentro da caixa */
+    background-color: #303032ec;
+    /* cor de fundo da caixa */
+    color: #f0f0f0;
+    /* cor padrão do texto dentro da caixa */
 }
 
 /* Parágrafos */
 .sobre-texto {
-  color: #f0f0f0;           /* cor do texto */
-  font-size: 1.1rem;        /* tamanho da fonte */
-  line-height: 1.6;         /* espaçamento entre linhas */
+    color: #f0f0f0;
+    /* cor do texto */
+    font-size: 1.1rem;
+    /* tamanho da fonte */
+    line-height: 1.6;
+    /* espaçamento entre linhas */
 }
 
 label {
@@ -83,10 +89,25 @@ label {
 /*estido dos cards */
 
 .card {
-  transition: transform 0.2s ease, box-shadow 0.3s ease;
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
 }
 
 .card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 0 20px rgba(255, 0, 0, 0.4);
+    transform: translateY(-6px);
+    box-shadow: 0 0 20px rgba(255, 0, 0, 0.4);
+}
+
+.form-control,
+.form-select {
+    background-color: #2a323d !important;
+    color: #fff !important;
+    border: 1px solid #444 !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: #2a323d !important;
+    color: #fff !important;
+    border-color: #ca0000 !important;
+    box-shadow: 0 0 0 0.25rem rgba(202, 0, 0, 0.25) !important;
 }

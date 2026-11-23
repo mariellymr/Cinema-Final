@@ -8,80 +8,100 @@ import {
 import type { Filme } from "../../models/Filme";
 
 export default function CadastroFilmes() {
-  // Estados do formulário
   const [titulo, setTitulo] = useState("");
   const [genero, setGenero] = useState("Ação");
-  const [sinopse, setSinopse] = useState("");
-  const [classificacao, setClassificacao] = useState("Livre");
+  const [descricao, setDescricao] = useState("");
+  const [classificacaoIndicativa, setClassificacaoIndicativa] = useState("Livre");
   const [duracaoMinutos, setDuracaoMinutos] = useState<number | "">("");
   const [dataEstreia, setDataEstreia] = useState("");
 
-  // Lista de filmes
   const [filmes, setFilmes] = useState<Filme[]>([]);
-
-  // Controle de edição
   const [editId, setEditId] = useState<number | null>(null);
 
-  // Carregar filmes no início
+  const [feedback, setFeedback] = useState<{ type: "success" | "error"; msg: string } | null>(null);
+
   useEffect(() => {
     carregarFilmes();
   }, []);
 
   function carregarFilmes() {
-    listFilmes().then((res) => setFilmes(res.data));
+    listFilmes().then((res) => setFilmes(res.data)).catch(() => showFeedback("Erro ao carregar filmes.", "error"));
   }
 
   function limparFormulario() {
     setTitulo("");
     setGenero("Ação");
-    setSinopse("");
-    setClassificacao("Livre");
+    setDescricao("");
+    setClassificacaoIndicativa("Livre");
     setDuracaoMinutos("");
     setDataEstreia("");
     setEditId(null);
   }
 
+  function showFeedback(msg: string, type: "success" | "error") {
+    setFeedback({ msg, type });
+    setTimeout(() => setFeedback(null), 3000);
+  }
+
   async function salvarFilme() {
-    if (!titulo || !genero || !classificacao || !duracaoMinutos || !dataEstreia) {
-      alert("Preencha todos os campos!");
+    if (!titulo || !genero || !classificacaoIndicativa || !duracaoMinutos || !dataEstreia) {
+      showFeedback("Preencha todos os campos obrigatórios!", "error");
       return;
     }
 
     const novoFilme = {
       titulo,
+      descricao,
       genero,
-      descricao: sinopse,
-      classificacao,
-      duracao: Number(duracaoMinutos),
-      estreia: dataEstreia,
+      classificacaoIndicativa,
+      duracaoMinutos: Number(duracaoMinutos),
+      dataEstreia: new Date(dataEstreia).toISOString(),
     };
 
-    if (editId === null) {
-      // Criar novo filme
-      await createFilme(novoFilme);
-    } else {
-      // Atualizar filme existente
-      await updateFilme(editId, novoFilme);
+    try {
+      if (editId === null) {
+        await createFilme(novoFilme);
+        showFeedback("Filme cadastrado com sucesso!", "success");
+      } else {
+        await updateFilme(editId, novoFilme);
+        showFeedback("Filme atualizado com sucesso!", "success");
+      }
+      carregarFilmes();
+      limparFormulario();
+    } catch (err) {
+      showFeedback("Erro ao salvar o filme.", "error");
     }
-
-    carregarFilmes();
-    limparFormulario();
   }
 
-  function editarFilme(filme: Filme) {
-    setTitulo(filme.titulo);
-    setGenero(filme.genero);
-    setSinopse(filme.descricao);
-    setClassificacao(filme.classificacao);
-    setDuracaoMinutos(filme.duracao);
-    setDataEstreia(filme.estreia);
+  function editarFilme(filme: any) {
+    setTitulo(filme.titulo || "");
+    setGenero(filme.genero || "Ação");
+    setDescricao(filme.descricao || "");
+    setClassificacaoIndicativa(filme.classificacaoIndicativa || filme.classificacao || "Livre");
+    setDuracaoMinutos(filme.duracaoMinutos || filme.duracao || "");
+    
+    // Tratamento para string ISO
+    let dataFormatada = "";
+    if (filme.dataEstreia || filme.estreia) {
+        try {
+            dataFormatada = new Date(filme.dataEstreia || filme.estreia).toISOString().split("T")[0];
+        } catch(e) {
+            dataFormatada = "";
+        }
+    }
+    setDataEstreia(dataFormatada);
     setEditId(filme.id);
   }
 
   async function excluirFilme(id: number) {
     if (confirm("Deseja realmente excluir este filme?")) {
-      await deleteFilme(id);
-      carregarFilmes();
+      try {
+        await deleteFilme(id);
+        showFeedback("Filme excluído com sucesso!", "success");
+        carregarFilmes();
+      } catch (err) {
+        showFeedback("Erro ao excluir filme.", "error");
+      }
     }
   }
 
@@ -89,10 +109,15 @@ export default function CadastroFilmes() {
     <div className="container mt-5 pt-5 text-white">
       <h2 className="mb-4">Cadastro de Filmes</h2>
 
+      {feedback && (
+        <div className={`alert alert-${feedback.type === "success" ? "success" : "danger"}`}>
+          {feedback.msg}
+        </div>
+      )}
+
       {/* FORMULÁRIO */}
       <div className="card bg-dark text-white p-4 mb-4">
         <div className="row g-3">
-
           <div className="col-md-6">
             <label className="form-label">Título</label>
             <input 
@@ -125,28 +150,28 @@ export default function CadastroFilmes() {
           </div>
 
           <div className="col-12">
-            <label className="form-label">Sinopse</label>
+            <label className="form-label">Descrição</label>
             <textarea 
               className="form-control"
               rows={3}
-              value={sinopse}
-              onChange={(e) => setSinopse(e.target.value)}
+              value={descricao}
+              onChange={(e) => setDescricao(e.target.value)}
             ></textarea>
           </div>
 
           <div className="col-md-4">
-            <label className="form-label">Classificação</label>
+            <label className="form-label">Classificação Indicativa</label>
             <select 
               className="form-select"
-              value={classificacao}
-              onChange={(e) => setClassificacao(e.target.value)}
+              value={classificacaoIndicativa}
+              onChange={(e) => setClassificacaoIndicativa(e.target.value)}
             >
-              <option>Livre</option>
-              <option>10 Anos</option>
-              <option>12 Anos</option>
-              <option>14 Anos</option>
-              <option>16 Anos</option>
-              <option>18 Anos</option>
+              <option value="Livre">Livre</option>
+              <option value="10">10 Anos</option>
+              <option value="12">12 Anos</option>
+              <option value="14">14 Anos</option>
+              <option value="16">16 Anos</option>
+              <option value="18">18 Anos</option>
             </select>
           </div>
 
@@ -178,25 +203,23 @@ export default function CadastroFilmes() {
               {editId === null ? "Salvar Filme" : "Salvar Alterações"}
             </button>
           </div>
-
         </div>
       </div>
 
       {/* LISTA DE FILMES */}
-      <h3 className="mt-4">Filmes Cadastrados</h3>
+      <h3 className="mt-4">Filmes Cadastradas</h3>
       <div className="row gy-3 mt-1">
-
         {filmes.length === 0 && (
           <p className="text-center">Nenhum filme cadastrado.</p>
         )}
 
-        {filmes.map((f) => (
+        {filmes.map((f: any) => (
           <div className="col-md-4" key={f.id}>
             <div className="card bg-dark text-white p-3 shadow">
               <h5>{f.titulo}</h5>
               <p className="mb-1"><strong>Gênero:</strong> {f.genero}</p>
-              <p className="mb-1"><strong>Classificação:</strong> {f.classificacao}</p>
-              <p className="mb-1"><strong>Duração:</strong> {f.duracao} min</p>
+              <p className="mb-1"><strong>Classificação:</strong> {f.classificacaoIndicativa || f.classificacao}</p>
+              <p className="mb-1"><strong>Duração:</strong> {f.duracaoMinutos || f.duracao} min</p>
 
               <div className="d-flex gap-2 mt-2">
                 <button 
@@ -212,13 +235,10 @@ export default function CadastroFilmes() {
                   Excluir
                 </button>
               </div>
-
             </div>
           </div>
         ))}
-
       </div>
-
     </div>
   );
 }
